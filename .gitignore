@@ -27,3 +27,6 @@ airflow.db
 airflow.cfg
 webserver_config.py
 logs/
+
+# Config Files
+*.conf

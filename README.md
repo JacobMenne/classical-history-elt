@@ -27,3 +27,34 @@ classical-history-elt/
 ├── .gitignore
 └── README.md
 ```
+
+## Setup
+
+1. **Create and activate a virtual environment, then install dependencies:**
+
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. **Configure AWS credentials:**
+
+   Create a `pipeline.conf` file inside the `extract/` directory (this file is gitignored) with your AWS credentials and target S3 bucket:
+
+   ```ini
+   [aws_boto_credentials]
+   access_key = YOUR_AWS_ACCESS_KEY
+   secret_key = YOUR_AWS_SECRET_KEY
+   bucket_name = YOUR_S3_BUCKET_NAME
+   account_id = YOUR_AWS_ACCOUNT_ID
+   ```
+
+## Usage
+
+Run the EDH extraction script from the project root to pull inscriptions from the Epigraphic Database Heidelberg REST API, flatten the JSON into a pipe-delimited CSV, and upload it to `s3://<bucket_name>/raw/edh/`:
+
+```bash
+source venv/bin/activate
+python3 extract/extract_edh.py
+```

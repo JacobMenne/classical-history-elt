@@ -30,10 +30,36 @@ all_keys = sorted({key for item in items for key in item.keys()})
 export_file = "export_file.csv"
 
 # Open "export_file" in write mode with UTF-8 encoding and no extra blank lines, aliased as "fp"
+with open(export_file, 'w', newline="", encoding="utf-8") as fp:
 # Create a DictWriter object called "writer" using "all_keys" as column headers and "|" as the delimiter
 # Write the header row (column names) to the top of the CSV file
 # Iterate through "items" and write each dictionary as a pipe-delimited row in the CSV file
-with open(export_file, 'w', newline="", encoding="utf-8") as fp:
     writer = csv.DictWriter(fp, fieldnames=all_keys, delimiter="|")
     writer.writeheader()
     writer.writerows(items)
+
+# Create a ConfigParser object called "parser" to read configuration files
+parser = configparser.ConfigParser()
+# Read the credentials file located in the extract directory into "parser"
+parser.read("extract/pipeline.conf")
+# Retrieve the AWS access key, secret key, and S3 bucket name from the "aws_boto_credentials" section
+access_key = parser.get("aws_boto_credentials", "access_key")
+secret_key = parser.get("aws_boto_credentials", "secret_key")
+bucket_name = parser.get("aws_boto_credentials", "bucket_name")
+
+# Initialize a boto3 S3 client called "s3" authenticated with the loaded AWS credentials
+s3 = boto3.client(
+    's3',
+    aws_access_key_id=access_key,
+    aws_secret_access_key=secret_key
+)
+
+# Define the destination file path (object key) inside the S3 bucket
+s3_file = "raw/edh/" + export_file
+
+# Upload the local CSV file ("export_file") to the target S3 bucket ("bucket_name") at path "s3_file"
+s3.upload_file(
+    export_file,
+    bucket_name,
+    s3_file
+)
